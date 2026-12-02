@@ -13,7 +13,7 @@ library(modelsummary)
 
 # NAVCO-Daten laden
 NAVCO <-read_excel("daten/NAVCO 1.2 Updated.xlsx")
-names(NAVCO) <- make.names(names(NAVCO)) #ich schaue die Daten rechts über den Viewer an und stelle fest,d ass manche Variablennamen
+names(NAVCO) <- make.names(names(NAVCO)) #ich schaue die Daten rechts über den Viewer an und stelle fest, dass manche Variablennamen
 # Leerzeichen enthalten. Mit dieser Funktion ersetze ich diese durch einen .
 
 #### DESKRIPTIVE ANALYSEN ####
@@ -43,6 +43,8 @@ tab <- table(
   Success = factor(NAVCO$SUCCESS, levels = c(0, 1), labels = c("Failure", "Success")),
   Campaign = factor(NAVCO$NONVIOL, levels = c(0, 1), labels = c("Violent", "Nonviolent"))
 )
+
+tab
 
 prop.table(tab, margin = 2)
 
@@ -140,16 +142,16 @@ model1c <- feols (PERCENTAGE.POPULAR.PARTICIPATION ~ NONVIOL + REGVIOL| LOCATION
 summary(model1c)
 
 # Kausalfad Teil 2
-model2 <- lm (SUCCESS ~ PARTICIPATION, data = NAVCO) # bivariates Modell: TN-Zahl --> Success
+model2 <- glm (SUCCESS ~ PARTICIPATION, data = NAVCO, family = binomial (link = "logit")) # bivariates Modell: TN-Zahl --> Success
 summary(model2)
 
-model2a <- lm (SUCCESS ~ PARTICIPATION + REGVIOL, data = NAVCO) # multivariates Modell: TN-Zahl --> Success, kontrolliert auf Repression
+model2a <- glm (SUCCESS ~ PARTICIPATION + REGVIOL, data = NAVCO, family = binomial (link = "logit")) # multivariates Modell: TN-Zahl --> Success, kontrolliert auf Repression
 summary(model2a)
 
-model2b <- lm (SUCCESS ~ PERCENTAGE.POPULAR.PARTICIPATION + REGVIOL, data = NAVCO) # multivariates Modell, aber AV TN-Zahl als Anteil an Gesamtbevölkerung 
+model2b <- glm (SUCCESS ~ PERCENTAGE.POPULAR.PARTICIPATION + REGVIOL, data = NAVCO, family = binomial (link = "logit")) # multivariates Modell, aber AV TN-Zahl als Anteil an Gesamtbevölkerung 
 summary(model2b)
 
-model2c <- feols (SUCCESS ~ PERCENTAGE.POPULAR.PARTICIPATION + REGVIOL| LOCATION , data = NAVCO) # mit Country Fixed Effects
+model2c <- feglm (SUCCESS ~ PERCENTAGE.POPULAR.PARTICIPATION + REGVIOL| LOCATION , data = NAVCO, family = binomial (link = "logit")) # mit Country Fixed Effects
 summary(model2c)
 
 # Regressionstabelle exportieren
